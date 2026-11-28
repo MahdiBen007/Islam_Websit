@@ -15,6 +15,9 @@ export interface Specialization {
 export interface StudentRegistration {
   id: string;
   referenceId: string;
+  eventId?: string;
+  eventTitleAr?: string;
+  eventTitleEn?: string;
   firstName: string;
   lastName: string;
   specializationId: string;
@@ -32,6 +35,7 @@ export interface StudentRegistration {
 }
 
 export interface CreateRegistrationInput {
+  eventId?: string;
   firstName: string;
   lastName: string;
   specializationId: string;
@@ -201,3 +205,56 @@ export interface UpdateDigitalSaleInput {
   sellPrice?: number;
   soldAt?: string;
 }
+
+export type EventIconKey =
+  | 'sparkles'
+  | 'code'
+  | 'cpu'
+  | 'palette'
+  | 'video'
+  | 'rocket'
+  | 'graduation'
+  | 'trophy';
+
+export interface ClubEvent {
+  id: string;
+  slug: string;
+  titleAr: string;
+  titleEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  dateAr: string;
+  dateEn: string;
+  timeAr: string;
+  timeEn: string;
+  locationAr: string;
+  locationEn: string;
+  capacity: number;
+  icon?: EventIconKey;
+  logoDataUrl?: string | null;
+  isRegistrationOpen: boolean;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateClubEventInput {
+  slug: string;
+  titleAr: string;
+  titleEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  dateAr: string;
+  dateEn: string;
+  timeAr: string;
+  timeEn: string;
+  locationAr: string;
+  locationEn: string;
+  capacity: number;
+  icon?: EventIconKey;
+  logoDataUrl?: string | null;
+  isRegistrationOpen: boolean;
+  isDefault?: boolean;
+}
+
+export type UpdateClubEventInput = Partial<CreateClubEventInput>;

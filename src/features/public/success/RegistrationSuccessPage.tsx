@@ -7,7 +7,6 @@ import {
   Calendar,
   Check,
   CheckCircle2,
-  Clapperboard,
   ClipboardCheck,
   Clock,
   Copy,
@@ -22,7 +21,7 @@ import {
   Star,
   User,
 } from 'lucide-react';
-import capcutIcon from '@/assets/capcut-icon.svg';
+import { ClubLogo } from '@/components/common/ClubLogo';
 import { PublicFooter } from '@/components/layout/PublicFooter';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
@@ -395,25 +394,21 @@ export function RegistrationSuccessPage() {
                 </div>
               </section>
 
-              {/* 4. CapCut Event Identity Compact Card */}
+              {/* 4. Dynamic Event Identity Compact Card */}
               {pageSettings.showCapCutBanner && (
                 <section>
-                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary-container via-primary to-primary-container text-on-primary p-6 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary-container via-primary to-primary-container text-on-primary p-6 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-4 w-full sm:w-auto text-start">
-                      <div className="w-16 h-16 rounded-xl bg-surface-container-lowest/10 p-1.5 flex items-center justify-center shrink-0 backdrop-blur-md">
-                        <img
-                          src={capcutIcon}
-                          alt="CapCut Logo"
-                          className="w-full h-full object-contain rounded-lg"
-                        />
+                      <div className="w-16 h-16 rounded-lg bg-white p-1.5 flex items-center justify-center shrink-0">
+                        <ClubLogo size="lg" className="w-full h-full rounded-md" />
                       </div>
                       <div className="flex flex-col">
                         <span className="inline-flex items-center gap-1 type-label-sm text-tertiary-fixed font-medium mb-0.5">
-                          <Clapperboard className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{t('success.capcutBadge')}</span>
                         </span>
                         <h4 className="type-headline-sm text-on-primary font-bold">
-                          {t('success.capcutHeading')}
+                          {language === 'ar' ? eventSettings.eventNameAr : eventSettings.eventNameEn}
                         </h4>
                         <p className="type-body-sm text-on-primary-container">
                           {t('success.capcutSubtitle')}

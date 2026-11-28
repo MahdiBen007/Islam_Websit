@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Calendar,
   Camera,
@@ -34,11 +35,13 @@ import { StudentDetailsDrawer } from './StudentDetailsDrawer';
 import { StudentFormModal } from './StudentFormModal';
 
 export function RegistrationsManagementPage() {
-  const { registrations, specializations, stats, dataVersion, refreshAll } = useAppData();
+  const { registrations, events, specializations, stats, dataVersion, refreshAll } = useAppData();
   const { language, t } = useLanguage();
   const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [eventFilter, setEventFilter] = useState(() => searchParams.get('eventId') ?? '');
   const [specializationFilter, setSpecializationFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<'' | RegistrationStatus>('');
   const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'week' | 'month'>('all');
@@ -81,6 +84,48 @@ export function RegistrationsManagementPage() {
   }, [page, pageSize, searchQuery, specializationFilter, statusFilter, dateFilter]);
 
   useEffect(() => {
+    const paramEventId = searchParams.get('eventId') ?? '';
+    if (paramEventId !== eventFilter) {
+      setEventFilter(paramEventId);
+    }
+  }, [searchParams, eventFilter]);
+
+  useEffect(() => {
+    if (eventFilter) {
+      // Filter isolated registrations for this specific event
+      const q = searchQuery.trim().toLowerCase();
+      const now = new Date();
+      const filtered = registrations.filter((r) => {
+        if (r.eventId !== eventFilter) return false;
+        if (specializationFilter && r.specializationId !== specializationFilter) return false;
+        if (statusFilter && r.status !== statusFilter) return false;
+        if (dateFilter !== 'all') {
+          const tMs = new Date(r.createdAt).getTime();
+          if (dateFilter === 'today') {
+            const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            if (tMs < start) return false;
+          } else if (dateFilter === 'week') {
+            const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).getTime();
+            if (tMs < start) return false;
+          } else if (dateFilter === 'month') {
+            const start = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+            if (tMs < start) return false;
+          }
+        }
+        if (!q) return true;
+        return (
+          `${r.firstName} ${r.lastName}`.toLowerCase().includes(q) ||
+          r.instagramHandle.toLowerCase().includes(q) ||
+          (r.phone ?? '').toLowerCase().includes(q) ||
+          r.referenceId.toLowerCase().includes(q)
+        );
+      });
+      setTotalFiltered(filtered.length);
+      const startIdx = (page - 1) * pageSize;
+      setPaginatedRows(filtered.slice(startIdx, startIdx + pageSize));
+      return;
+    }
+
     let active = true;
     void registrationService
       .listPaginated({
@@ -104,7 +149,7 @@ export function RegistrationsManagementPage() {
     return () => {
       active = false;
     };
-  }, [page, pageSize, searchQuery, specializationFilter, statusFilter, dateFilter, dataVersion]);
+  }, [page, pageSize, searchQuery, eventFilter, specializationFilter, statusFilter, dateFilter, dataVersion, registrations]);
 
   const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -141,6 +186,8 @@ export function RegistrationsManagementPage() {
 
   const resetFilters = () => {
     setSearchQuery('');
+    setEventFilter('');
+    setSearchParams({}, { replace: true });
     setSpecializationFilter('');
     setStatusFilter('');
     setDateFilter('all');
@@ -442,6 +489,36 @@ export function RegistrationsManagementPage() {
               aria-hidden="true"
             />
           </div>
+
+          {/* Event Filter (Isolated per event) */}
+          {events.length > 0 && (
+            <div className="col-span-1 sm:col-span-2 xl:col-span-2 relative">
+              <select
+                value={eventFilter}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setEventFilter(val);
+                  if (val) setSearchParams({ eventId: val }, { replace: true });
+                  else setSearchParams({}, { replace: true });
+                  setPage(1);
+                }}
+                aria-label={t('admin.events.allEventsOption')}
+                data-testid="filter-event"
+                className="w-full h-9 ps-2.5 pe-7 appearance-none rounded-lg bg-[#F8FBFF] border border-[#BBD0E8] text-[#12365C] font-bold text-xs sm:text-[13px] focus:bg-white focus:outline-none focus:border-[#1769B5] cursor-pointer"
+              >
+                <option value="">{t('admin.events.allEventsOption')}</option>
+                {events.map((ev) => (
+                  <option key={ev.id} value={ev.id}>
+                    {language === 'ar' ? ev.titleAr : ev.titleEn}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="w-3.5 h-3.5 absolute end-2 top-1/2 -translate-y-1/2 text-[#475569] pointer-events-none"
+                aria-hidden="true"
+              />
+            </div>
+          )}
 
           {/* Reset Filters */}
           <div className="col-span-1 xl:col-span-1 flex items-center">

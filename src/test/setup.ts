@@ -41,6 +41,18 @@ vi.mock('@/services/digitalSales/digitalSalesService', () => ({
   },
 }));
 
+vi.mock('@/services/events/eventService', () => ({
+  eventService: {
+    list: vi.fn().mockResolvedValue([]),
+    create: vi.fn(),
+    update: vi.fn(),
+    setDefault: vi.fn(),
+    remove: vi.fn(),
+  },
+  getRegistrationEventMap: () => ({}),
+  linkRegistrationToEvent: vi.fn(),
+}));
+
 vi.mock('@/services/storage/storageService', () => ({
   storageService: {
     validateLogoFile: vi.fn(),

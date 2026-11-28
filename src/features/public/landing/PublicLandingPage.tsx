@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useAppData } from '@/app/providers/AppDataProvider';
 import { PublicFooter } from '@/components/layout/PublicFooter';
 import { PublicHeader } from '@/components/layout/PublicHeader';
@@ -10,9 +10,11 @@ import { RegistrationModal } from '@/features/public/registration/RegistrationMo
 import { useLanguage } from '@/hooks/useLanguage';
 
 export function PublicLandingPage() {
-  const { isLoading, hasLoadedPublic, error, refreshAll } = useAppData();
+  const { events, activeEvent, isLoading, hasLoadedPublic, error, refreshAll } = useAppData();
   const { t } = useLanguage();
+  const { slug } = useParams<{ slug?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
+  const targetEvent = slug ? (events.find((e) => e.slug === slug) ?? activeEvent) : activeEvent;
   const [registrationModalOpen, setRegistrationModalOpen] = useState(
     () => searchParams.get('register') === '1',
   );
@@ -65,14 +67,18 @@ export function PublicLandingPage() {
           </section>
         ) : (
           <>
-            <HeroSection onOpenRegistration={openModal} />
-            <AboutEventSection />
-            <RegistrationFormSection onOpenModal={openModal} />
+            <HeroSection onOpenRegistration={openModal} event={targetEvent} />
+            <AboutEventSection event={targetEvent} />
+            <RegistrationFormSection onOpenModal={openModal} event={targetEvent} />
           </>
         )}
       </main>
       <PublicFooter />
-      <RegistrationModal isOpen={registrationModalOpen} onClose={closeModal} />
+      <RegistrationModal
+        isOpen={registrationModalOpen}
+        onClose={closeModal}
+        event={targetEvent}
+      />
     </div>
   );
 }

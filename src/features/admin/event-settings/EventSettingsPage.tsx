@@ -7,14 +7,25 @@ import { useToast } from '@/app/providers/ToastProvider';
 import { useLanguage } from '@/hooks/useLanguage';
 import { settingsService } from '@/services/settings/settingsService';
 import { storageService } from '@/services/storage/storageService';
-import type { EventSettings } from '@/types/domain';
+import type { EventSettings, PageCustomizationSettings } from '@/types/domain';
 
 type EventSettingsFormValues = EventSettings & {
   eventLogoPath?: string | null;
+  heroBadgeAr: string;
+  heroBadgeEn: string;
+  heroHeadlineAr: string;
+  heroHeadlineEn: string;
+  heroDescriptionAr: string;
+  heroDescriptionEn: string;
+  ctaButtonTextAr: string;
+  ctaButtonTextEn: string;
+  showMetricsBar: boolean;
+  showAboutSection: boolean;
+  showCapCutBanner: boolean;
 };
 
 export function EventSettingsPage() {
-  const { eventSettings } = useAppData();
+  const { eventSettings, pageSettings } = useAppData();
   const { t } = useLanguage();
   const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -28,12 +39,38 @@ export function EventSettingsPage() {
     setValue,
     formState: { isSubmitting },
   } = useForm<EventSettingsFormValues>({
-    defaultValues: eventSettings,
+    defaultValues: {
+      ...eventSettings,
+      heroBadgeAr: pageSettings.heroBadgeAr,
+      heroBadgeEn: pageSettings.heroBadgeEn,
+      heroHeadlineAr: pageSettings.heroHeadlineAr,
+      heroHeadlineEn: pageSettings.heroHeadlineEn,
+      heroDescriptionAr: pageSettings.heroDescriptionAr,
+      heroDescriptionEn: pageSettings.heroDescriptionEn,
+      ctaButtonTextAr: pageSettings.ctaButtonTextAr,
+      ctaButtonTextEn: pageSettings.ctaButtonTextEn,
+      showMetricsBar: pageSettings.showMetricsBar,
+      showAboutSection: pageSettings.showAboutSection,
+      showCapCutBanner: pageSettings.showCapCutBanner,
+    },
   });
 
   useEffect(() => {
-    reset(eventSettings);
-  }, [eventSettings, reset]);
+    reset({
+      ...eventSettings,
+      heroBadgeAr: pageSettings.heroBadgeAr,
+      heroBadgeEn: pageSettings.heroBadgeEn,
+      heroHeadlineAr: pageSettings.heroHeadlineAr,
+      heroHeadlineEn: pageSettings.heroHeadlineEn,
+      heroDescriptionAr: pageSettings.heroDescriptionAr,
+      heroDescriptionEn: pageSettings.heroDescriptionEn,
+      ctaButtonTextAr: pageSettings.ctaButtonTextAr,
+      ctaButtonTextEn: pageSettings.ctaButtonTextEn,
+      showMetricsBar: pageSettings.showMetricsBar,
+      showAboutSection: pageSettings.showAboutSection,
+      showCapCutBanner: pageSettings.showCapCutBanner,
+    });
+  }, [eventSettings, pageSettings, reset]);
 
   const currentLogo = watch('logoDataUrl');
   const currentLogoPath = watch('eventLogoPath');
@@ -65,10 +102,28 @@ export function EventSettingsPage() {
 
   const onSubmit = async (values: EventSettingsFormValues) => {
     try {
-      await settingsService.updateEventSettings({
-        ...values,
-        capacity: Number(values.capacity) || 150,
-      });
+      const nextPageSettings: PageCustomizationSettings = {
+        ...pageSettings,
+        heroBadgeAr: values.heroBadgeAr,
+        heroBadgeEn: values.heroBadgeEn,
+        heroHeadlineAr: values.heroHeadlineAr,
+        heroHeadlineEn: values.heroHeadlineEn,
+        heroDescriptionAr: values.heroDescriptionAr,
+        heroDescriptionEn: values.heroDescriptionEn,
+        ctaButtonTextAr: values.ctaButtonTextAr,
+        ctaButtonTextEn: values.ctaButtonTextEn,
+        showMetricsBar: Boolean(values.showMetricsBar),
+        showAboutSection: Boolean(values.showAboutSection),
+        showCapCutBanner: Boolean(values.showCapCutBanner),
+      };
+
+      await Promise.all([
+        settingsService.updateEventSettings({
+          ...values,
+          capacity: Number(values.capacity) || 150,
+        }),
+        settingsService.updatePageSettings(nextPageSettings),
+      ]);
       showToast(t('admin.eventSettings.savedToast'), 'success');
     } catch {
       showToast(t('admin.eventSettings.saveErrorToast'), 'error');
@@ -428,6 +483,105 @@ export function EventSettingsPage() {
                 className="w-full px-3.5 py-2.5 rounded-lg bg-[#F8FBFF] border border-[#BBD0E8] text-[#12365C] focus:bg-white focus:outline-none focus:border-[#1769B5] focus:ring-2 focus:ring-[#1769B5]/20 type-body-sm text-left"
               />
             </div>
+          </div>
+        </section>
+
+        {/* Dynamic Landing Page Hero & Visibility */}
+        <section className="bg-white p-3.5 sm:p-4 rounded-xl shadow-[0_4px_14px_-6px_rgba(18,54,92,0.09)] border border-[#C5D8EE] flex flex-col gap-3.5">
+          <h2 className="text-sm sm:text-base text-[#12365C] font-bold pb-2 border-b border-[#E4EDF7]">
+            {t('admin.pageCustomizer.textsSection')}
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="ev-heroHeadlineAr" className="type-label-md text-[#12365C] font-semibold">
+                {t('admin.pageCustomizer.heroHeadlineAr')}
+              </label>
+              <input
+                id="ev-heroHeadlineAr"
+                type="text"
+                {...register('heroHeadlineAr')}
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#F8FBFF] border border-[#BBD0E8] text-[#12365C] focus:bg-white focus:outline-none focus:border-[#1769B5] type-body-sm"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="ev-heroHeadlineEn" className="type-label-md text-[#12365C] font-semibold">
+                {t('admin.pageCustomizer.heroHeadlineEn')}
+              </label>
+              <input
+                id="ev-heroHeadlineEn"
+                type="text"
+                dir="ltr"
+                {...register('heroHeadlineEn')}
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#F8FBFF] border border-[#BBD0E8] text-[#12365C] focus:bg-white focus:outline-none focus:border-[#1769B5] type-body-sm text-left"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="ev-heroDescAr" className="type-label-md text-[#12365C] font-semibold">
+                {t('admin.pageCustomizer.heroDescAr')}
+              </label>
+              <textarea
+                id="ev-heroDescAr"
+                rows={2}
+                {...register('heroDescriptionAr')}
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#F8FBFF] border border-[#BBD0E8] text-[#12365C] focus:bg-white focus:outline-none focus:border-[#1769B5] type-body-sm resize-y"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="ev-heroDescEn" className="type-label-md text-[#12365C] font-semibold">
+                {t('admin.pageCustomizer.heroDescEn')}
+              </label>
+              <textarea
+                id="ev-heroDescEn"
+                rows={2}
+                dir="ltr"
+                {...register('heroDescriptionEn')}
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#F8FBFF] border border-[#BBD0E8] text-[#12365C] focus:bg-white focus:outline-none focus:border-[#1769B5] type-body-sm text-left resize-y"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="ev-ctaTextAr" className="type-label-md text-[#12365C] font-semibold">
+                {t('admin.pageCustomizer.ctaTextAr')}
+              </label>
+              <input
+                id="ev-ctaTextAr"
+                type="text"
+                {...register('ctaButtonTextAr')}
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#F8FBFF] border border-[#BBD0E8] text-[#12365C] focus:bg-white focus:outline-none focus:border-[#1769B5] type-body-sm"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="ev-ctaTextEn" className="type-label-md text-[#12365C] font-semibold">
+                {t('admin.pageCustomizer.ctaTextEn')}
+              </label>
+              <input
+                id="ev-ctaTextEn"
+                type="text"
+                dir="ltr"
+                {...register('ctaButtonTextEn')}
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#F8FBFF] border border-[#BBD0E8] text-[#12365C] focus:bg-white focus:outline-none focus:border-[#1769B5] type-body-sm text-left"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-[#E4EDF7]">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#12365C] cursor-pointer">
+              <input type="checkbox" {...register('showMetricsBar')} className="w-4 h-4 accent-[#12365C]" />
+              <span>{t('admin.pageCustomizer.toggleMetrics')}</span>
+            </label>
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#12365C] cursor-pointer">
+              <input type="checkbox" {...register('showAboutSection')} className="w-4 h-4 accent-[#12365C]" />
+              <span>{t('admin.pageCustomizer.toggleAbout')}</span>
+            </label>
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#12365C] cursor-pointer">
+              <input type="checkbox" {...register('showCapCutBanner')} className="w-4 h-4 accent-[#12365C]" />
+              <span>{t('admin.pageCustomizer.toggleCapCut')}</span>
+            </label>
           </div>
         </section>
 

@@ -1,20 +1,35 @@
-import { Calendar, Clapperboard, Lock, MapPin, Sparkles } from 'lucide-react';
-import capcutIcon from '@/assets/capcut-icon.svg';
+import { Calendar, Lock, MapPin, Sparkles } from 'lucide-react';
+import { ClubLogo } from '@/components/common/ClubLogo';
 import { DirectionalArrow } from '@/components/common/DirectionalArrow';
+import { EventAvatar } from '@/features/admin/events/EventAvatar';
 import { useAppData } from '@/app/providers/AppDataProvider';
 import { useLanguage } from '@/hooks/useLanguage';
 
+import type { ClubEvent } from '@/types/domain';
+
 interface RegistrationFormSectionProps {
   onOpenModal: () => void;
+  event?: ClubEvent | null;
 }
 
-export function RegistrationFormSection({ onOpenModal }: RegistrationFormSectionProps) {
+export function RegistrationFormSection({ onOpenModal, event }: RegistrationFormSectionProps) {
   const { eventSettings, pageSettings } = useAppData();
   const { language, t } = useLanguage();
 
-  const eventDate = language === 'ar' ? eventSettings.dateAr : eventSettings.dateEn;
+  const isCustomEvent = Boolean(event && !event.isDefault);
+  const eventDate = (isCustomEvent && event ? (language === 'ar' ? event.dateAr : event.dateEn) : '') ||
+    (language === 'ar' ? eventSettings.dateAr : eventSettings.dateEn);
   const eventLocation =
-    language === 'ar' ? eventSettings.locationAr : eventSettings.locationEn;
+    (isCustomEvent && event ? (language === 'ar' ? event.locationAr : event.locationEn) : '') ||
+    (language === 'ar' ? eventSettings.locationAr : eventSettings.locationEn);
+  const eventName = event
+    ? language === 'ar'
+      ? event.titleAr
+      : event.titleEn
+    : language === 'ar'
+      ? eventSettings.eventNameAr
+      : eventSettings.eventNameEn;
+  const isOpen = event ? event.isRegistrationOpen : pageSettings.isRegistrationOpen;
   const ctaText =
     language === 'ar' ? pageSettings.ctaButtonTextAr : pageSettings.ctaButtonTextEn;
 
@@ -69,24 +84,33 @@ export function RegistrationFormSection({ onOpenModal }: RegistrationFormSection
             <div className="w-full lg:w-auto flex flex-col items-stretch sm:flex-row lg:flex-col lg:items-end gap-2.5 sm:gap-3 shrink-0">
               {pageSettings.showCapCutBanner && (
                 <div className="inline-flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white/10 backdrop-blur-xs border border-white/15">
-                  <img
-                    src={capcutIcon}
-                    alt="CapCut"
-                    className="w-8 h-8 rounded-md bg-white p-0.5 object-contain shrink-0"
-                  />
+                  {event ? (
+                    <EventAvatar
+                      icon={event.icon}
+                      logoDataUrl={event.logoDataUrl}
+                      title={eventName}
+                      size="sm"
+                      className="w-8 h-8"
+                    />
+                  ) : (
+                    <ClubLogo
+                      size="md"
+                      className="w-8 h-8 rounded-md bg-white p-0.5 shrink-0"
+                    />
+                  )}
                   <div className="flex flex-col text-start">
                     <span className="inline-flex items-center gap-1 text-xs text-[#F5C928] font-bold">
-                      <Clapperboard className="w-3 h-3" aria-hidden="true" />
-                      <span>CapCut Workshop</span>
+                      <Sparkles className="w-3 h-3" aria-hidden="true" />
+                      <span>{t('registration.capcutTitle')}</span>
                     </span>
                     <span className="text-xs text-white/95">
-                      {t('registration.capcutTitle')}
+                      {eventName}
                     </span>
                   </div>
                 </div>
               )}
 
-              {pageSettings.isRegistrationOpen ? (
+              {isOpen ? (
                 <button
                   type="button"
                   onClick={onOpenModal}

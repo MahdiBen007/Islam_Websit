@@ -44,6 +44,11 @@ const DigitalSalesPage = lazy(() =>
     default: m.DigitalSalesPage,
   })),
 );
+const EventsManagementPage = lazy(() =>
+  import('@/features/admin/events/EventsManagementPage').then((m) => ({
+    default: m.EventsManagementPage,
+  })),
+);
 
 function RouteLoadingFallback() {
   const { t } = useLanguage();
@@ -85,6 +90,7 @@ export function AppRoutes() {
       <Routes>
         {/* Public Website Routes */}
         <Route path="/" element={<PublicLandingPage />} />
+        <Route path="/event/:slug" element={<PublicLandingPage />} />
         <Route path="/success" element={<RegistrationSuccessPage />} />
         <Route path="/success/:referenceId" element={<RegistrationSuccessPage />} />
 
@@ -96,6 +102,7 @@ export function AppRoutes() {
         <Route element={<ProtectedAdminRoute />}>
           <Route element={<AdminLayout />}>
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+            <Route path="/admin/events" element={<EventsManagementPage />} />
             <Route path="/admin/registrations" element={<RegistrationsManagementPage />} />
             <Route path="/admin/digital-sales" element={<DigitalSalesPage />} />
             <Route path="/admin/specializations" element={<SpecializationsPage />} />

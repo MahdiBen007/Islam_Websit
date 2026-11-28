@@ -12,6 +12,7 @@ import {
 } from '@/lib/supabaseClient';
 import { appDataEvents } from '@/services/api/dataSync';
 import { AppServiceError, type AppErrorCode } from '@/services/api/errors';
+import { getRegistrationEventMap, linkRegistrationToEvent } from '@/services/events/eventService';
 import type {
   IRegistrationService,
   PaginatedRegistrationsQuery,
@@ -150,8 +151,15 @@ export const registrationService: IRegistrationService = {
       pageSize?: number;
     };
 
+    const regEventMap = getRegistrationEventMap();
     return {
-      items: (payload.items ?? []).map(mapRpcItem),
+      items: (payload.items ?? []).map((item) => {
+        const mapped = mapRpcItem(item);
+        return {
+          ...mapped,
+          eventId: mapped.eventId ?? regEventMap[mapped.id],
+        };
+      }),
       totalCount: Number(payload.totalCount ?? 0),
       page: Number(payload.page ?? page),
       pageSize: Number(payload.pageSize ?? pageSize),
@@ -352,6 +360,10 @@ export const registrationService: IRegistrationService = {
     }
 
     const mapped = mapRpcItem(json.registration);
+    if (input.eventId) {
+      linkRegistrationToEvent(mapped.id, input.eventId);
+      mapped.eventId = input.eventId;
+    }
     saveReceiptInSession(mapped);
     return mapped;
   },

@@ -1,9 +1,9 @@
 import {
   Building2,
   Calendar,
-  Clapperboard,
   Clock,
   GraduationCap,
+  Sparkles,
   Target,
   UserCheck,
   Users,
@@ -11,18 +11,34 @@ import {
 import { useAppData } from '@/app/providers/AppDataProvider';
 import { useLanguage } from '@/hooks/useLanguage';
 
-export function AboutEventSection() {
+import type { ClubEvent } from '@/types/domain';
+
+interface AboutEventSectionProps {
+  event?: ClubEvent | null;
+}
+
+export function AboutEventSection({ event }: AboutEventSectionProps) {
   const { eventSettings, pageSettings } = useAppData();
   const { language, t } = useLanguage();
 
   if (!pageSettings.showAboutSection) return null;
 
-  const eventDate = language === 'ar' ? eventSettings.dateAr : eventSettings.dateEn;
-  const eventTime = language === 'ar' ? eventSettings.timeAr : eventSettings.timeEn;
+  const isCustomEvent = Boolean(event && !event.isDefault);
+  const eventDate = (isCustomEvent && event ? (language === 'ar' ? event.dateAr : event.dateEn) : '') ||
+    (language === 'ar' ? eventSettings.dateAr : eventSettings.dateEn);
+  const eventTime = (isCustomEvent && event ? (language === 'ar' ? event.timeAr : event.timeEn) : '') ||
+    (language === 'ar' ? eventSettings.timeAr : eventSettings.timeEn);
   const eventLocation =
-    language === 'ar' ? eventSettings.locationAr : eventSettings.locationEn;
+    (isCustomEvent && event ? (language === 'ar' ? event.locationAr : event.locationEn) : '') ||
+    (language === 'ar' ? eventSettings.locationAr : eventSettings.locationEn);
+  const eventDescription =
+    (isCustomEvent && event ? (language === 'ar' ? event.descriptionAr : event.descriptionEn) : '') ||
+    (language === 'ar' ? eventSettings.descriptionAr : eventSettings.descriptionEn);
+  const isOpen = event ? event.isRegistrationOpen : pageSettings.isRegistrationOpen;
   const organizerName =
     language === 'ar' ? eventSettings.organizerAr : eventSettings.organizerEn;
+  const organizerSummary =
+    language === 'ar' ? eventSettings.organizerSummaryAr : eventSettings.organizerSummaryEn;
 
   const metaItems = [
     {
@@ -48,12 +64,12 @@ export function AboutEventSection() {
     },
     {
       label: t('event.statusLabel'),
-      value: pageSettings.isRegistrationOpen ? t('event.statusOpen') : t('event.statusClosed'),
+      value: isOpen ? t('event.statusOpen') : t('event.statusClosed'),
       icon: UserCheck,
-      iconClass: pageSettings.isRegistrationOpen
+      iconClass: isOpen
         ? 'bg-[#DCFCE7] text-[#15803D]'
         : 'bg-error-container text-error',
-      valueClass: pageSettings.isRegistrationOpen ? 'text-[#1769B5]' : 'text-error',
+      valueClass: isOpen ? 'text-[#1769B5]' : 'text-error',
     },
   ];
 
@@ -62,7 +78,7 @@ export function AboutEventSection() {
       id: 'goal',
       index: '01',
       title: t('event.pillars.goalTitle'),
-      desc: t('event.pillars.goalDesc'),
+      desc: eventDescription || t('event.pillars.goalDesc'),
       icon: Target,
       iconWrapper: 'bg-[#12365C] text-white shadow-sm',
       accentBorder: 'group-hover:border-[#12365C]/40',
@@ -83,7 +99,7 @@ export function AboutEventSection() {
       index: '03',
       title: t('event.pillars.toolTitle'),
       desc: t('event.pillars.toolDesc'),
-      icon: Clapperboard,
+      icon: Sparkles,
       iconWrapper: 'bg-[#F5C928] text-[#12365C] shadow-sm',
       accentBorder: 'group-hover:border-[#F5C928]/70',
       badgeClass: 'text-[#855800] bg-[#FEF3C7]',
@@ -93,8 +109,8 @@ export function AboutEventSection() {
       index: '04',
       title: t('event.pillars.organizerTitle'),
       desc: organizerName
-        ? `${organizerName} — ${t('event.pillars.organizerDesc')}`
-        : t('event.pillars.organizerDesc'),
+        ? `${organizerName} — ${organizerSummary || t('event.pillars.organizerDesc')}`
+        : organizerSummary || t('event.pillars.organizerDesc'),
       icon: GraduationCap,
       iconWrapper: 'bg-[#12365C] text-[#F5C928] shadow-sm',
       accentBorder: 'group-hover:border-[#1769B5]/40',

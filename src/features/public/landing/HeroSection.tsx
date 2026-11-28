@@ -4,20 +4,40 @@ import { DirectionalArrow } from '@/components/common/DirectionalArrow';
 import { useAppData } from '@/app/providers/AppDataProvider';
 import { useLanguage } from '@/hooks/useLanguage';
 
+import type { ClubEvent } from '@/types/domain';
+
 interface HeroSectionProps {
   onOpenRegistration: () => void;
+  event?: ClubEvent | null;
 }
 
-export function HeroSection({ onOpenRegistration }: HeroSectionProps) {
+export function HeroSection({ onOpenRegistration, event }: HeroSectionProps) {
   const { eventSettings, pageSettings } = useAppData();
   const { language, t } = useLanguage();
 
+  const isCustomEvent = Boolean(event && !event.isDefault);
   const clubName = language === 'ar' ? eventSettings.clubNameAr : eventSettings.clubNameEn;
+  const eventName = event
+    ? language === 'ar'
+      ? event.titleAr
+      : event.titleEn
+    : language === 'ar'
+      ? eventSettings.eventNameAr
+      : eventSettings.eventNameEn;
   const heroBadge = language === 'ar' ? pageSettings.heroBadgeAr : pageSettings.heroBadgeEn;
-  const heroHeadline =
-    language === 'ar' ? pageSettings.heroHeadlineAr : pageSettings.heroHeadlineEn;
-  const heroDescription =
-    language === 'ar' ? pageSettings.heroDescriptionAr : pageSettings.heroDescriptionEn;
+  const heroHeadline = isCustomEvent && event
+    ? language === 'ar'
+      ? event.titleAr
+      : event.titleEn
+    : language === 'ar'
+      ? pageSettings.heroHeadlineAr
+      : pageSettings.heroHeadlineEn;
+  const heroDescription = isCustomEvent && event
+    ? (language === 'ar' ? event.descriptionAr : event.descriptionEn) ||
+      (language === 'ar' ? pageSettings.heroDescriptionAr : pageSettings.heroDescriptionEn)
+    : language === 'ar'
+      ? pageSettings.heroDescriptionAr
+      : pageSettings.heroDescriptionEn;
   const ctaText =
     language === 'ar' ? pageSettings.ctaButtonTextAr : pageSettings.ctaButtonTextEn;
 
@@ -159,10 +179,10 @@ export function HeroSection({ onOpenRegistration }: HeroSectionProps) {
               />
 
               {/* Floating Top Badge */}
-              <div className="absolute -top-2.5 start-3 sm:-top-3 sm:start-4 z-10 bg-white shadow-sm px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full flex items-center gap-1.5 border border-[#F5C928]/60">
-                <Lightbulb className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#d97706]" aria-hidden="true" />
-                <span className="text-[11px] sm:text-xs text-[#12365C] font-bold">
-                  {t('hero.floatingBadgeTop')}
+              <div className="absolute -top-2.5 start-3 sm:-top-3 sm:start-4 z-10 bg-white shadow-sm px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full flex items-center gap-1.5 border border-[#F5C928]/60 max-w-[85%]">
+                <Lightbulb className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#d97706] shrink-0" aria-hidden="true" />
+                <span className="text-[11px] sm:text-xs text-[#12365C] font-bold truncate">
+                  {eventName || t('hero.floatingBadgeTop')}
                 </span>
               </div>
 

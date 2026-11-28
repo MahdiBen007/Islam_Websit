@@ -8,6 +8,7 @@ import {
 } from 'react';
 import type {
   AdminNotification,
+  ClubEvent,
   DigitalSale,
   EventSettings,
   PageCustomizationSettings,
@@ -25,6 +26,7 @@ import {
   EMPTY_SYSTEM_SETTINGS,
 } from '@/services/defaults/initialPublicDefaults';
 import { digitalSalesService } from '@/services/digitalSales/digitalSalesService';
+import { eventService, getRegistrationEventMap } from '@/services/events/eventService';
 import { notificationService } from '@/services/notifications/notificationService';
 import { registrationService } from '@/services/registrations/registrationService';
 import { settingsService } from '@/services/settings/settingsService';
@@ -33,6 +35,8 @@ import { specializationService } from '@/services/specializations/specialization
 interface AppDataContextValue {
   registrations: StudentRegistration[];
   digitalSales: DigitalSale[];
+  events: ClubEvent[];
+  activeEvent: ClubEvent | null;
   specializations: Specialization[];
   activeSpecializations: Specialization[];
   specializationCounts: Record<string, number>;
@@ -56,6 +60,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
 
   const [registrations, setRegistrations] = useState<StudentRegistration[]>([]);
   const [digitalSales, setDigitalSales] = useState<DigitalSale[]>([]);
+  const [events, setEvents] = useState<ClubEvent[]>([]);
   const [specializations, setSpecializations] = useState<Specialization[]>([]);
   const [specializationCounts, setSpecializationCounts] = useState<Record<string, number>>({});
   const [stats, setStats] = useState<RegistrationStats>(EMPTY_REGISTRATION_STATS);
@@ -84,6 +89,11 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       if (pageRes.status === 'fulfilled') setPageSettings(pageRes.value);
       if (sysRes.status === 'fulfilled') setSystemSettings(sysRes.value);
 
+      const loadedEvents = await eventService
+        .list(eventRes.status === 'fulfilled' ? eventRes.value : undefined)
+        .catch(() => [] as ClubEvent[]);
+      setEvents(loadedEvents);
+
       if (eventRes.status === 'fulfilled' && pageRes.status === 'fulfilled') {
         setHasLoadedPublic(true);
       } else {
@@ -105,7 +115,23 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
           digitalSalesService.list(),
         ]);
 
-        if (regsRes.status === 'fulfilled') setRegistrations(regsRes.value);
+        if (regsRes.status === 'fulfilled') {
+          const regMap = getRegistrationEventMap();
+          const eventById = new Map(loadedEvents.map((e) => [e.id, e]));
+          const defaultEvt = loadedEvents.find((e) => e.isDefault) ?? loadedEvents[0];
+          setRegistrations(
+            regsRes.value.map((r) => {
+              const evId = r.eventId ?? regMap[r.id] ?? defaultEvt?.id;
+              const ev = evId ? eventById.get(evId) : undefined;
+              return {
+                ...r,
+                eventId: evId,
+                eventTitleAr: ev?.titleAr,
+                eventTitleEn: ev?.titleEn,
+              };
+            }),
+          );
+        }
         if (statsRes.status === 'fulfilled') setStats(statsRes.value);
         if (countsRes.status === 'fulfilled') setSpecializationCounts(countsRes.value);
         if (notifsRes.status === 'fulfilled') setNotifications(notifsRes.value);
@@ -148,11 +174,18 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     [notifications],
   );
 
+  const activeEvent = useMemo(
+    () => events.find((e) => e.isDefault) ?? events[0] ?? null,
+    [events],
+  );
+
   return (
     <AppDataContext.Provider
       value={{
         registrations,
         digitalSales,
+        events,
+        activeEvent,
         specializations,
         activeSpecializations,
         specializationCounts,

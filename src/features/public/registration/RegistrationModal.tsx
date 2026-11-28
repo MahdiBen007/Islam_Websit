@@ -5,9 +5,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
   AlertCircle,
+  Calendar,
   Camera,
   ChevronDown,
-  Clapperboard,
   Lock,
   Phone,
   Send,
@@ -15,8 +15,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import capcutIcon from '@/assets/capcut-icon.svg';
 import { ClubLogo } from '@/components/common/ClubLogo';
+import { EventAvatar } from '@/features/admin/events/EventAvatar';
 import { useAppData } from '@/app/providers/AppDataProvider';
 import { useToast } from '@/app/providers/ToastProvider';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -59,14 +59,17 @@ const registrationSchema = z.object({
 
 type RegistrationFormValues = z.infer<typeof registrationSchema>;
 
+import type { ClubEvent } from '@/types/domain';
+
 interface RegistrationModalProps {
   isOpen: boolean;
   onClose: () => void;
+  event?: ClubEvent | null;
 }
 
 const EXIT_ANIMATION_MS = 280;
 
-export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
+export function RegistrationModal({ isOpen, onClose, event }: RegistrationModalProps) {
   const { activeSpecializations, pageSettings, eventSettings } = useAppData();
   const { language, t } = useLanguage();
   const { showToast } = useToast();
@@ -155,6 +158,7 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
 
     try {
       const created = await registrationService.create({
+        eventId: event?.id,
         firstName: values.firstName,
         lastName: values.lastName,
         phone: values.phone,
@@ -459,23 +463,36 @@ export function RegistrationModal({ isOpen, onClose }: RegistrationModalProps) {
                 )}
               </div>
 
-              {/* CapCut Branding Card */}
+              {/* Dynamic Event Identity Card */}
               {pageSettings.showCapCutBanner && (
                 <div className="w-full bg-surface-container rounded-lg p-3 sm:p-3.5 flex flex-row items-center text-start gap-3 shadow-2xs border border-outline-variant/25">
                   <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-lg bg-surface-container-lowest p-1 shadow-xs flex items-center justify-center overflow-hidden">
-                    <img
-                      src={capcutIcon}
-                      alt="CapCut"
-                      className="w-full h-full object-contain rounded-md"
-                    />
+                    {event ? (
+                      <EventAvatar
+                        icon={event.icon}
+                        logoDataUrl={event.logoDataUrl}
+                        title={language === 'ar' ? event.titleAr : event.titleEn}
+                        size="md"
+                        className="w-full h-full"
+                      />
+                    ) : (
+                      <ClubLogo size="md" className="w-full h-full rounded-md" />
+                    )}
                   </div>
                   <div className="flex flex-col items-start min-w-0">
                     <div className="inline-flex items-center gap-1.5 text-xs sm:type-label-md text-primary font-bold">
-                      <Clapperboard className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-secondary shrink-0" aria-hidden="true" />
-                      <span>{t('registration.capcutTitle')}</span>
+                      <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-secondary shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        {language === 'ar' ? eventSettings.eventNameAr : eventSettings.eventNameEn}
+                      </span>
                     </div>
-                    <p className="hidden sm:block text-[11.5px] sm:type-label-sm text-on-surface-variant mt-0.5 leading-snug sm:leading-relaxed">
-                      {t('registration.capcutDescription')}
+                    <p className="hidden sm:flex items-center gap-1.5 text-[11.5px] sm:type-label-sm text-on-surface-variant mt-0.5 leading-snug sm:leading-relaxed">
+                      <Calendar className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      <span>
+                        {language === 'ar'
+                          ? `${eventSettings.dateAr} • ${eventSettings.locationAr}`
+                          : `${eventSettings.dateEn} • ${eventSettings.locationEn}`}
+                      </span>
                     </p>
                   </div>
                 </div>
