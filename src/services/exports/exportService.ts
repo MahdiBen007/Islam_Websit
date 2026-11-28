@@ -1,4 +1,4 @@
-import type { Language, StudentRegistration } from '@/types/domain';
+import type { DigitalSale, Language, StudentRegistration } from '@/types/domain';
 
 function escapeCsvCell(value: string): string {
   const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
@@ -68,6 +68,45 @@ export function exportRegistrationsToCsv(
   filename = `registrations-${new Date().toISOString().slice(0, 10)}.csv`,
 ): string {
   const csvContent = buildRegistrationsCsv(registrations, lang);
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+  return csvContent;
+}
+
+export function buildDigitalSalesCsv(sales: DigitalSale[], lang: Language): string {
+  const headers =
+    lang === 'ar'
+      ? ['المنتج', 'المدة', 'العميل', 'سعر الشراء', 'سعر البيع', 'الفائدة (الربح)', 'ملاحظات', 'تاريخ البيع']
+      : ['Product', 'Duration', 'Customer', 'Cost Price', 'Sell Price', 'Net Profit', 'Notes', 'Sold At'];
+
+  const rows = sales.map((s) => [
+    s.productName,
+    s.durationLabel ?? '',
+    s.customerName ?? '',
+    String(s.costPrice),
+    String(s.sellPrice),
+    String(s.profit),
+    s.notes ?? '',
+    new Date(s.soldAt).toLocaleString(lang === 'ar' ? 'ar-DZ' : 'en-US'),
+  ]);
+
+  const lines = [headers, ...rows].map((row) => row.map((cell) => escapeCsvCell(cell)).join(','));
+  return `\uFEFF${lines.join('\r\n')}`;
+}
+
+export function exportDigitalSalesToCsv(
+  sales: DigitalSale[],
+  lang: Language,
+  filename = `digital-sales-${new Date().toISOString().slice(0, 10)}.csv`,
+): string {
+  const csvContent = buildDigitalSalesCsv(sales, lang);
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

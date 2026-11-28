@@ -41,7 +41,7 @@ export function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidthClass} bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/30 overflow-hidden max-h-[90vh] flex flex-col`}
+        className={`w-full ${maxWidthClass} bg-surface-container-lowest rounded-lg shadow-2xl border border-outline-variant/30 overflow-hidden max-h-[90vh] flex flex-col`}
       >
         <div className="px-6 py-4 bg-surface-container-low flex items-center justify-between border-b border-outline-variant/25">
           <h3 id="modal-title" className="type-headline-sm text-primary font-bold">

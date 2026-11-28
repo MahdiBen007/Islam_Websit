@@ -39,6 +39,11 @@ const EventSettingsPage = lazy(() =>
     default: m.EventSettingsPage,
   })),
 );
+const DigitalSalesPage = lazy(() =>
+  import('@/features/admin/digital-sales/DigitalSalesPage').then((m) => ({
+    default: m.DigitalSalesPage,
+  })),
+);
 
 function RouteLoadingFallback() {
   const { t } = useLanguage();
@@ -92,6 +97,7 @@ export function AppRoutes() {
           <Route element={<AdminLayout />}>
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
             <Route path="/admin/registrations" element={<RegistrationsManagementPage />} />
+            <Route path="/admin/digital-sales" element={<DigitalSalesPage />} />
             <Route path="/admin/specializations" element={<SpecializationsPage />} />
             <Route path="/admin/event-settings" element={<EventSettingsPage />} />
           </Route>

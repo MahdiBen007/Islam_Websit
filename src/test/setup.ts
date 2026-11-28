@@ -32,6 +32,15 @@ vi.mock('@/services/notifications/notificationService', () => ({
   notificationService: testNotificationService,
 }));
 
+vi.mock('@/services/digitalSales/digitalSalesService', () => ({
+  digitalSalesService: {
+    list: vi.fn().mockResolvedValue([]),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+  },
+}));
+
 vi.mock('@/services/storage/storageService', () => ({
   storageService: {
     validateLogoFile: vi.fn(),

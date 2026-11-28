@@ -8,6 +8,7 @@ import {
 } from 'react';
 import type {
   AdminNotification,
+  DigitalSale,
   EventSettings,
   PageCustomizationSettings,
   RegistrationStats,
@@ -23,6 +24,7 @@ import {
   EMPTY_REGISTRATION_STATS,
   EMPTY_SYSTEM_SETTINGS,
 } from '@/services/defaults/initialPublicDefaults';
+import { digitalSalesService } from '@/services/digitalSales/digitalSalesService';
 import { notificationService } from '@/services/notifications/notificationService';
 import { registrationService } from '@/services/registrations/registrationService';
 import { settingsService } from '@/services/settings/settingsService';
@@ -30,6 +32,7 @@ import { specializationService } from '@/services/specializations/specialization
 
 interface AppDataContextValue {
   registrations: StudentRegistration[];
+  digitalSales: DigitalSale[];
   specializations: Specialization[];
   activeSpecializations: Specialization[];
   specializationCounts: Record<string, number>;
@@ -52,6 +55,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const [registrations, setRegistrations] = useState<StudentRegistration[]>([]);
+  const [digitalSales, setDigitalSales] = useState<DigitalSale[]>([]);
   const [specializations, setSpecializations] = useState<Specialization[]>([]);
   const [specializationCounts, setSpecializationCounts] = useState<Record<string, number>>({});
   const [stats, setStats] = useState<RegistrationStats>(EMPTY_REGISTRATION_STATS);
@@ -93,19 +97,22 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (isAuthenticated) {
-        const [regsRes, statsRes, countsRes, notifsRes] = await Promise.allSettled([
+        const [regsRes, statsRes, countsRes, notifsRes, salesRes] = await Promise.allSettled([
           registrationService.list(),
           registrationService.getStats(),
           specializationService.getRegistrationCounts(),
           notificationService.list(),
+          digitalSalesService.list(),
         ]);
 
         if (regsRes.status === 'fulfilled') setRegistrations(regsRes.value);
         if (statsRes.status === 'fulfilled') setStats(statsRes.value);
         if (countsRes.status === 'fulfilled') setSpecializationCounts(countsRes.value);
         if (notifsRes.status === 'fulfilled') setNotifications(notifsRes.value);
+        if (salesRes.status === 'fulfilled') setDigitalSales(salesRes.value);
       } else {
         setRegistrations([]);
+        setDigitalSales([]);
         setSpecializationCounts({});
         setStats(EMPTY_REGISTRATION_STATS);
         setNotifications([]);
@@ -145,6 +152,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     <AppDataContext.Provider
       value={{
         registrations,
+        digitalSales,
         specializations,
         activeSpecializations,
         specializationCounts,

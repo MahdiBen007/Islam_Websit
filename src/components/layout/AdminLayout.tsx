@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  ShoppingBag,
   Users,
   X,
 } from 'lucide-react';
@@ -65,6 +66,11 @@ export function AdminLayout() {
       to: '/admin/registrations',
       label: t('admin.sidebar.registrations'),
       icon: Users,
+    },
+    {
+      to: '/admin/digital-sales',
+      label: t('admin.sidebar.digitalSales'),
+      icon: ShoppingBag,
     },
     {
       to: '/admin/specializations',

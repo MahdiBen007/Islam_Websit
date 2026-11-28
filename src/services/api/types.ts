@@ -1,7 +1,9 @@
 import type {
   AdminNotification,
   AuthSession,
+  CreateDigitalSaleInput,
   CreateRegistrationInput,
+  DigitalSale,
   EventSettings,
   PageCustomizationSettings,
   RegistrationStats,
@@ -9,6 +11,7 @@ import type {
   Specialization,
   StudentRegistration,
   SystemSettings,
+  UpdateDigitalSaleInput,
   UpdateRegistrationInput,
 } from '@/types/domain';
 
@@ -97,4 +100,11 @@ export interface INotificationService {
   list(): Promise<AdminNotification[]>;
   markAsRead(id: string): Promise<void>;
   markAllAsRead(): Promise<void>;
+}
+
+export interface IDigitalSalesService {
+  list(): Promise<DigitalSale[]>;
+  create(input: CreateDigitalSaleInput): Promise<DigitalSale>;
+  update(id: string, input: UpdateDigitalSaleInput): Promise<DigitalSale>;
+  remove(id: string): Promise<void>;
 }

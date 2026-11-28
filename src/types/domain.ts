@@ -149,3 +149,55 @@ export interface RegistrationStats {
   capacity: number;
   remainingSeats: number;
 }
+
+export type DigitalProductPresetKey =
+  | 'canva_pro'
+  | 'capcut_pro'
+  | 'chatgpt_plus'
+  | 'gemini_pro'
+  | 'snap_plus'
+  | 'duolingo_super'
+  | 'spotify'
+  | 'youtube_premium'
+  | 'adobe_cc'
+  | 'perplexity_pro'
+  | 'claude_pro'
+  | 'cursor_pro'
+  | 'custom';
+
+export interface DigitalSale {
+  id: string;
+  productKey: DigitalProductPresetKey;
+  productName: string;
+  durationLabel?: string;
+  customerName?: string;
+  notes?: string;
+  costPrice: number;
+  sellPrice: number;
+  profit: number;
+  soldAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateDigitalSaleInput {
+  productKey: DigitalProductPresetKey;
+  productName: string;
+  durationLabel?: string;
+  customerName?: string;
+  notes?: string;
+  costPrice: number;
+  sellPrice: number;
+  soldAt?: string;
+}
+
+export interface UpdateDigitalSaleInput {
+  productKey?: DigitalProductPresetKey;
+  productName?: string;
+  durationLabel?: string;
+  customerName?: string;
+  notes?: string;
+  costPrice?: number;
+  sellPrice?: number;
+  soldAt?: string;
+}
